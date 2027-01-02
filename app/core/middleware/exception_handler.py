@@ -1,11 +1,10 @@
 import structlog
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse
 
-from app.core.exceptions import AppBaseException, HTMLException
+from app.core.exceptions import AppBaseException
 from app.core.schemas import ApiErrorResponse
-from app.core.utils import render_email_template
 
 logger = structlog.get_logger()
 
@@ -50,18 +49,6 @@ def register_exception_handlers(app: FastAPI) -> None:
                 success=False, message="Validation Failed ", errors=errors
             ).model_dump(mode="json"),
         )
-
-    @app.exception_handler(HTMLException)
-    async def html_exception_handler(request: Request, exc: HTMLException):
-        error_html = render_email_template("error.html", {"message": exc.message})
-        if exc.status_code >= 500:
-            logger.error(exc.message, status_code=exc.status_code, exc_info=exc)
-        else:
-            logger.warning(
-                exc.message,
-                status_code=exc.status_code,
-            )
-        return HTMLResponse(content=error_html, status_code=exc.status_code)
 
     @app.exception_handler(Exception)
     async def global_unhandled_exception_handler(request: Request, exc: Exception):

@@ -17,7 +17,7 @@ ALLOWED_MCP_TOOLS: set[str] = {
     "github_add_issue_comment",
     "github_update_issue",
     # Slack Write
-    "slack_post_message",
+    "slack_slack_post_message",
 }
 
 

@@ -8,7 +8,7 @@ from langgraph.config import get_stream_writer
 
 from app.features.agent.v1.schemas import ModelTokenUsage
 from app.features.agent.v1.state import (
-    GraphState,
+    AgentState,
 )
 
 logger = structlog.get_logger()
@@ -28,7 +28,7 @@ def log_node_latency_and_token_use(func: Callable):
     """Measures and stores node latency and token use in GraphState"""
 
     @functools.wraps(func)
-    async def wrapper(state: GraphState, *args, **kwargs):
+    async def wrapper(state: AgentState, *args, **kwargs):
         start = time.perf_counter()
 
         with get_usage_metadata_callback() as node_cb:

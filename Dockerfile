@@ -4,15 +4,13 @@
 FROM python:3.12-slim AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
-    ca-certificates \
-    gnupg \
-    && mkdir -p /etc/apt/keyrings \
-    && curl -fsSL https://nodesource.com | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
-    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://nodesource.com nodistro main" > /etc/apt/sources.list.d/nodesource.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends nodejs \
-    && npm install -g @modelcontextprotocol/server-slack \
+    nodejs \
+    npm \
+    libpq5 \
+    && npm install -g \
+          @modelcontextprotocol/server-postgres \
+          @modelcontextprotocol/server-github \
+          @modelcontextprotocol/server-slack \
     && rm -rf /var/lib/apt/lists/*
 
 # ==========================================
@@ -41,7 +39,7 @@ FROM builder AS dev
 RUN uv sync --frozen --no-install-project --no-cache
 
 EXPOSE 8000
-CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app", "--reload-dir", "frontend"]
+CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
 
 # ==========================================
 # Production Runtime 

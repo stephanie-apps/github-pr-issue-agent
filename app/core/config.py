@@ -8,7 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class AppSettings(BaseSettings):
-    api_name: str = ""
+    api_name: str = "MCP DevOps Copilot"
     api_version: str = "v1.0.0"
     api_log_level: str = "INFO"
     allowed_hosts: list[str] = ["*"]
@@ -24,7 +24,7 @@ class AppSettings(BaseSettings):
     langgraph_schema: str = "langgraph"
     chainlit_schema: str = "chainlit"
 
-    slack_team_id: int
+    slack_team_id: str
     slack_bot_token: SecretStr
     github_personal_access_token: SecretStr
 
@@ -47,7 +47,7 @@ class AppSettings(BaseSettings):
     @computed_field
     @property
     def sync_database_url(self) -> str:
-        return f"postgresql://{self.postgres_user}:{self.postgres_password.get_secret_value()}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+        return f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password.get_secret_value()}@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
 
     @computed_field
     @property
@@ -57,9 +57,7 @@ class AppSettings(BaseSettings):
     @computed_field
     @property
     def checkpointer_database_url(self) -> str:
-        return (
-            f"{self.sync_database_url}?options=-csearch_path%3D{self.langgraph_schema}"
-        )
+        return f"{self.sync_database_url.replace('+psycopg', '')}?options=-csearch_path%3D{self.langgraph_schema}"
 
     @computed_field
     @property

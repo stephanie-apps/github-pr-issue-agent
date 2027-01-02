@@ -2,7 +2,6 @@ import asyncio
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from chainlit.utils import mount_chainlit
 from fastapi import Depends, FastAPI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg.rows import dict_row
@@ -69,11 +68,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=settings.api_name, version=settings.api_version, lifespan=lifespan)
 
 app.include_router(v1_router, prefix="/api/v1")
-mount_chainlit(
-    app=app,
-    target="frontend/frontend.py",
-    path="/chat",
-)
+
 
 register_cors_middleware(app)
 register_trusted_hosts_middleware(app)
